@@ -24,11 +24,12 @@ describe("javaPreset", () => {
     await expect(checkRepository({ root: target })).resolves.toEqual([]);
   });
 
-  // 클래스 수 상한은 목적이 같은 클래스까지 숫자에 맞춰 쪼개게 만들어서 뺐다. 구조는 문서의 원칙으로만 안내한다.
-  it("패키지 크기 테스트 템플릿을 설치하지 않는다", async () => {
+  // 패키지 구조는 검사도 안내도 하지 않고 에이전트의 판단과 생태계 관례에 맡긴다.
+  // 클래스 수 상한과 구조 규칙이 목적이 같은 클래스까지 쪼개게 만들었다. 근거: docs/specs 설계 문서 결정 10
+  it("패키지 크기 테스트와 패키지 구조 문서를 설치하지 않는다", async () => {
     await expect(access(join(target, "src/test/java/PackageSizeTest.java"))).rejects.toThrow();
-    const doc = await readFile(join(target, "docs/java/package-structure.md"), "utf8");
-    expect(doc).not.toContain("PackageSizeTest");
+    await expect(access(join(target, "docs/java/package-structure.md"))).rejects.toThrow();
+    expect(javaPreset.docs.map((doc) => doc.path)).not.toContain("docs/java/package-structure.md");
   });
 
   it("코드 작성 규칙 테스트 템플릿을 기준선 방식으로 설치한다", async () => {
@@ -48,10 +49,6 @@ describe("javaPreset", () => {
 
   it("기준선 만들기 안내를 nextSteps 에 둔다", () => {
     expect(javaPreset.nextSteps.join("\n")).toContain("allowStoreCreation");
-  });
-
-  it("패키지 구조 문서를 문서 지도에 올린다", () => {
-    expect(javaPreset.docs.map((doc) => doc.path)).toContain("docs/java/package-structure.md");
   });
 
   it("Git 훅과 GitHub 설정은 설치하지 않는다", async () => {

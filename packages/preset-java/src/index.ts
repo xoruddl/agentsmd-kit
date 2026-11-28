@@ -25,10 +25,6 @@ export const javaPreset = {
       when: "로그를 남길 때, 비밀값·외부 입력·의존성을 다룰 때",
     },
     { path: "docs/java/lint-and-ci.md", when: "린트·포맷·CI 설정" },
-    {
-      path: "docs/java/package-structure.md",
-      when: "클래스·패키지를 만들 때, 패키지를 다시 나눌 때",
-    },
   ],
   rules: [
     "주석에는 코드만 봐서는 알 수 없는 의도와 이유를 쓴다. 코드를 되풀이하지 않는다.",
