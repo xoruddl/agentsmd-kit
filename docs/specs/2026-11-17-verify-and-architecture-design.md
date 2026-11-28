@@ -1,9 +1,12 @@
 # 설계: 검증 통합(`agentsmd verify`)과 Java 패키지 구조 검사
 
+> **상태:** `agentsmd verify`(결정 1·2)와 코드 작성 규칙 테스트(3-2, 결정 9)는 지금도 유효하다.
+> 패키지 구조 검사(목표 2·3, 결정한 것 2·3·5, 결정 3~5·7·8)와 패키지 구조 문서는 #103에서 폐기했다. 이유는 [결정 10](#결정-기록)에 적었다.
+
 ## 왜
 
 AI 에이전트가 코드를 늘릴 때는 기존 패키지에 파일을 계속 추가하는 쪽이 가장 쉽다. 그래서 코드가 커져도 패키지가 다시 나뉘지 않는다.
-orbit-server의 `domain/monitoring/service`에는 파일이 28개 있다. 서비스, 조회 결과 `record`, 일급 컬렉션, 설정·스케줄 클래스가 섞여 있다.
+적용해 본 서버 프로젝트의 `domain/monitoring/service`에는 파일이 28개 있다. 서비스, 조회 결과 `record`, 일급 컬렉션, 설정·스케줄 클래스가 섞여 있다.
 규칙을 어겨서 생긴 일은 아니다. 다시 나눌 계기가 작업 흐름에 없어서 생긴 일이다.
 
 원하는 상태는 두 가지다.
@@ -11,7 +14,7 @@ orbit-server의 `domain/monitoring/service`에는 파일이 28개 있다. 서비
 - AI가 패키지 구조와 코드 작성 규칙을 실무 관례에 맞게 쓴다.
 - 구조가 코드와 함께 자라면서 계속 읽기 좋게 바뀐다. AI가 재구성할 때를 스스로 알아채고, 스스로 판단해 나누고, 도구로 결과를 검증한다.
 
-참고할 모습은 gdsc-server다. 파일이 434개이고 가장 큰 패키지가 21개다. 레이어 안이 커지면 `domain/event/`, `application/listener/`처럼 역할 단위 하위 패키지로 나눈다.
+참고한 다른 서버 프로젝트는 파일이 434개이고 가장 큰 패키지가 21개다. 레이어 안이 커지면 `domain/event/`, `application/listener/`처럼 역할 단위 하위 패키지로 나눈다.
 
 검사는 새로 만들지 않고 검증된 도구(ArchUnit, ESLint 등)에 맡긴다.
 agentsmd는 그 도구들을 **설치·연결·실행 입구**로 엮는다. AI, hook, CI가 같은 명령 하나로 같은 검증을 돌리게 하는 것이 목표다.
@@ -23,7 +26,7 @@ agentsmd는 그 도구들을 **설치·연결·실행 입구**로 엮는다. AI,
 3. `spring-java` 프리셋: 레이어 의존·클래스 위치·기능 간 순환 규칙을 담은 ArchUnit 테스트 템플릿
    3-1. 코드 작성 규칙 가운데 바이트코드로 판단할 수 있는 것을 ArchUnit 테스트 템플릿으로 검사한다. `java`는 `CodingRulesTest`, `spring-java`는 `SpringCodingRulesTest`.
 4. 이미 커진 코드베이스에도 넣을 수 있도록 ArchUnit `FreezingArchRule`로 기준선을 둔다.
-5. orbit-server에 설치해 실제로 동작하는지 확인한다(수용 기준).
+5. 실제 서버 프로젝트에 설치해 동작하는지 확인한다(수용 기준).
 
 ## 하지 않는 것 (이번 단계)
 
@@ -32,7 +35,7 @@ agentsmd는 그 도구들을 **설치·연결·실행 입구**로 엮는다. AI,
 - Claude Code hook, pre-commit 연결. 이번에는 `verify`를 hook이 부를 수 있는 형태로만 만든다.
 - 모듈 경계 규칙. 다른 기능의 `repository`·엔티티를 쓰지 않는 규칙과 ID 참조는 검사하지도 안내하지도 않고, Spring Modulith도 쓰지 않는다(결정 7).
 - TypeScript·React 쪽 구조 검사
-- orbit-server의 코드 변경. `entity` → `domain` 이름 변경과 프리셋 적용은 orbit-server 저장소에서 따로 한다.
+- 적용 대상 프로젝트의 코드 변경. `entity` → `domain` 이름 변경과 프리셋 적용은 그 저장소에서 따로 한다.
 
 ## 실패로 보는 것 (안티 목표)
 
@@ -114,7 +117,7 @@ agentsmd verify --root ../other-repo
 - 프로세스 실행은 `Io`와 별도로 주입하는 실행기(`Runner`)로 둔다. 테스트에서 실제 명령을 띄우지 않고 단계 순서와 종료 코드를 확인하기 위해서다.
   실제 실행기는 `node:child_process`로 셸을 거쳐 실행하고 출력은 그대로 넘긴다(`stdio: "inherit"`). 시그널로 끝난 단계도 실패로 본다. 진행 줄과 요약만 `Io`로 찍는다.
 
-### 2. `java` 프리셋: 패키지 크기 신호
+### 2. `java` 프리셋: 패키지 크기 신호 (폐기, 결정 10)
 
 - 설치 파일: `src/test/java/ArchitectureSizeTest.java`(이름은 짓는 사람이 정한다). 패키지당 클래스 수 상한을 검사하는 ArchUnit 테스트다.
   - 상한의 기본값은 15다. 테스트 안의 상수 하나로 둬서 프로젝트가 바꿀 수 있게 한다.
@@ -126,17 +129,17 @@ agentsmd verify --root ../other-repo
   - 중첩 클래스와 익명 클래스는 세지 않는다. 파일 수에 가깝게 세기 위해서다.
 - 루트 패키지를 모르므로, 템플릿은 기본 패키지에 두고 `@AnalyzeClasses`에 패키지를 주지 않는다.
   대신 `importOptions`로 테스트 클래스와 jar·jrt를 빼서 **프로젝트의 main 클래스만** 읽는다(`DoNotIncludeTests`, `DoNotIncludeArchives`).
-  이 방식이 실제로 동작하지 않으면 설치 후 루트 패키지를 채우도록 `nextSteps`로 안내하는 방식으로 바꾼다. 둘 중 무엇이 되는지는 구현 첫 단계에서 orbit-server로 확인한다.
+  이 방식이 실제로 동작하지 않으면 설치 후 루트 패키지를 채우도록 `nextSteps`로 안내하는 방식으로 바꾼다. 둘 중 무엇이 되는지는 구현 첫 단계에서 적용 대상 프로젝트로 확인한다.
 - **기준선: `FreezingArchRule`을 쓰지 않는다.** 이 기준선은 위반 문장을 그대로 기억한다. 그래서 문장에 든 클래스 수가 28에서 27로 줄어도 새 위반으로 실패한다.
   대신 **이미 큰 패키지와 그 상한을 테스트 코드에 직접 적는다**(예: `"monitoring.service" → 28`).
   - 적힌 패키지는 적힌 수를 넘을 때만 실패하고, 줄어들면 통과한다.
-  - 상한을 올리려면 코드를 고쳐야 하므로 PR diff에 드러난다. orbit의 순환 규칙이 알려진 예외를 코드에 적는 방식과 같다.
+  - 상한을 올리려면 코드를 고쳐야 하므로 PR diff에 드러난다. 순환 규칙에서 알려진 예외를 코드에 적는 방식과 같다.
   - 적힌 패키지가 15개 이하로 줄면 테스트가 "목록에서 지워도 된다"고 실패로 알린다. 목록이 저절로 줄어들게 하려는 것이다.
 - 문서 `docs/java/package-structure.md`(새로 만듦): 패키지가 커질 때 나누는 법, 재구성 작업 방식, 큰 패키지 목록을 다루는 규칙, ArchUnit 의존성 추가 스니펫. 프리셋 `docs`에 올려 문서 지도에 들어가게 한다.
-- `nextSteps`: ArchUnit 테스트 의존성을 추가하라는 안내. 스니펫은 Kotlin DSL(`build.gradle.kts`)과 Groovy DSL(`build.gradle`) 둘 다 적는다(orbit은 Groovy를 쓴다).
+- `nextSteps`: ArchUnit 테스트 의존성을 추가하라는 안내. 스니펫은 Kotlin DSL(`build.gradle.kts`)과 Groovy DSL(`build.gradle`) 둘 다 적는다(Groovy를 쓰는 프로젝트도 있다).
   버전은 구현할 때 최신 안정판을 확인해 문서와 함께 고정한다. 이미 ArchUnit이 있는 저장소는 이 단계를 건너뛴다.
 
-### 3. `spring-java` 프리셋: 레이어 의존·위치
+### 3. `spring-java` 프리셋: 레이어 의존·위치 (폐기, 결정 10)
 
 - 설치 파일: `src/test/java/LayerArchitectureTest.java`. 프리셋 문서 `docs/spring-java/architecture.md`의 규칙 가운데 실무에서 보편적인 것만 옮긴다.
   - `domain`은 `controller`·`service`·`repository`를 모르고, Spring에 의존하지 않는다(JPA 매핑 어노테이션은 예외).
@@ -147,20 +150,20 @@ agentsmd verify --root ../other-repo
   - 위치: `@RestController`·`@Controller`는 `controller`에, `@Entity`·`@Embeddable`은 `domain`에 둔다. `Repository`·`CrudRepository`·`JpaRepository`를 상속한 인터페이스는 `repository`에 둔다.
   - 어노테이션은 정확한 타입으로 비교한다. `@RestControllerAdvice`는 `@RestController`가 아니다.
 - **레이어는 "기능 바로 아래 패키지 이름"으로 판단한다.** `..domain..` 같은 단순 패턴은 쓰지 않는다.
-  orbit(`com.orbit.server.domain.vehicle.domain`)과 gdsc(`...gdsc.domain.study.domain`)처럼 최상위 `domain` 아래에 다시 `domain` 레이어가 있으면, 단순 패턴이 모든 클래스에 걸리기 때문이다.
-  템플릿 맨 위에 기능 루트 상수 하나를 두고(프리셋 문서 구조는 루트 바로 아래가 기능, orbit·gdsc는 `domain` 아래가 기능), 레이어는 기능 바로 아래 이름으로 잡는다.
+  `com.example.server.domain.vehicle.domain`처럼 최상위 `domain` 아래에 다시 `domain` 레이어가 있는 프로젝트가 있어서, 단순 패턴이 모든 클래스에 걸리기 때문이다.
+  템플릿 맨 위에 기능 루트 상수 하나를 두고(프리셋 문서 구조는 루트 바로 아래가 기능, 위와 같은 프로젝트는 `domain` 아래가 기능), 레이어는 기능 바로 아래 이름으로 잡는다.
   기능 단위 하위 패키지(`service/stream/`)도 그 레이어에 속한다.
-- 규칙 템플릿은 orbit-server의 `ArchitectureTest`(#94, #99)를 일반화해서 만든다. 다음 판단을 이어받는다.
+- 규칙 템플릿은 적용 대상 프로젝트에 이미 있던 구조 테스트를 일반화해서 만든다. 다음 판단을 이어받는다.
   - `global/external`은 허용 목록 방식으로 검사한다.
   - 순환은 기준선에 넣지 않고, 알려진 역방향 의존만 클래스 단위로 허용한다. 순환 위반 문장에는 경로상의 모든 의존이 들어가서, 순환에 걸친 클래스를 고칠 때마다 같은 순환이 새 위반으로 잡히기 때문이다.
     허용 목록은 템플릿에서 비워 두고, 이유와 "도메인 이벤트로 끊으면 지운다"를 함께 적게 한다. 큰 패키지 목록처럼 늘리면 PR diff에 드러난다.
   - 기준선 자동 생성은 막는다.
 - **다른 기능의 `repository`·엔티티를 쓰지 않는 규칙은 두지 않는다.** 모듈 내부를 숨기는 모듈러 모놀리스 규칙이라 일반적인 JPA 프로젝트에 맞지 않는다.
-  참고 모습인 gdsc-server도 다른 기능 엔티티로 가는 `@ManyToOne`이 9개(연관관계 19개 중), 다른 기능 Repository 직접 사용이 25곳 정도다. `Member` 같은 공유 엔티티는 거의 모든 기능이 직접 쓴다.
+  참고한 프로젝트도 다른 기능 엔티티로 가는 `@ManyToOne`이 9개(연관관계 19개 중), 다른 기능 Repository 직접 사용이 25곳 정도다. `Member` 같은 공유 엔티티는 거의 모든 기능이 직접 쓴다.
   검사하지 않을 뿐 아니라 프리셋 핵심 규칙과 `architecture.md`·`data-jpa.md`의 같은 규칙(ID 참조 포함)도 지운다. 문서에 권장으로 남기면 AI가 새 코드에만 적용해 기존 코드와 방식이 섞이기 때문이다.
   기능 사이를 이벤트로 나누는 안내(`ApplicationEventPublisher`, `@TransactionalEventListener`)는 순환을 끊는 방법으로 남긴다.
 - 이 테스트의 기존 위반은 `FreezingArchRule`로 기준선에 둔다. 의존·위치 위반은 문장이 바뀌지 않아 이 방식이 맞는다.
-  `archunit.properties`는 orbit과 같이 저장 위치를 `src/test/resources/archunit_store`로 고정하고 `freeze.store.default.allowStoreCreation=false`로 둔다.
+  `archunit.properties`는 저장 위치를 `src/test/resources/archunit_store`로 고정하고 `freeze.store.default.allowStoreCreation=false`로 둔다.
   처음 도입할 때만 이 값을 잠시 켜서 기준선을 만들라고 `nextSteps`와 문서로 안내한다. AI가 기준선 폴더를 지워 모든 위반을 통과시키는 일을 막기 위해서다.
   이 파일은 `spring-java` 프리셋만 설치한다(두 프리셋이 같은 경로의 파일을 두지 않는다).
 - `docs/spring-java/architecture.md`와 `testing.md`의 "ArchUnit 테스트로 검사할 수 있다"는 문장을 "설치된 테스트가 검사한다"로 바꾸고, 테스트 파일과 패키지 구조 문서를 가리킨다.
@@ -183,7 +186,7 @@ agentsmd verify --root ../other-repo
   4. `@ManyToOne`·`@OneToOne`은 `fetch = FetchType.LAZY`
   5. `@Entity` 클래스에 `setXxx` 공개 메서드를 두지 않음. Lombok `@Setter`·`@Data`는 바이트코드에 남지 않으므로 만들어진 메서드로 판단한다
   6. 이름이 `ServiceImpl`로 끝나는 클래스를 두지 않음
-- 둘 다 테스트 클래스와 jar를 빼고 프로젝트 main 클래스만 읽는다(`PackageSizeTest`와 같은 import 옵션). 루트 패키지가 필요 없다.
+- 둘 다 테스트 클래스와 jar를 빼고 프로젝트 main 클래스만 읽는다. 루트 패키지가 필요 없다.
 - 규칙마다 `FreezingArchRule.freeze`로 감싸 기존 위반은 기준선에 두고, `.because(...)`에 근거 문서 경로를 넣는다.
 - `archunit.properties`는 `java` 프리셋이 설치한다. `spring-java`는 `java`를 필요로 하므로 항상 함께 설치되고, 두 프리셋이 같은 경로의 파일을 둘 수 없기 때문이다(결정 9).
 - Lombok `@ToString`·`@EqualsAndHashCode`, 로그 문자열 연결, 민감 정보 로그는 바이트코드로 판단하기 어려워 문서 규칙으로 남긴다.
@@ -221,21 +224,28 @@ agentsmd verify --root ../other-repo
 - 이 저장소: 이 저장소도 `.agentsmd/verify.json`으로 옮기고, `agentsmd verify`가 그 단계를 돌려 통과한다. 단계 하나가 실패하면 종료 코드 1을 돌려주고 실패 단계를 알린다.
 - 0.7 방식의 AGENTS.md(검증 블록 있음)에 `init`을 다시 실행하면 `verify.json`이 블록의 명령으로 만들어진다.
 - 프리셋 테스트: `java`, `spring-java`를 설치한 결과가 지금처럼 `check`를 통과한다.
-- orbit-server(이 저장소 밖에서 따로 수행). orbit에는 이미 ArchUnit 1.5.1, `ArchitectureTest`, `archunit.properties`, `archunit_store`가 있다.
-  - `entity` → `domain` 이름을 먼저 바꾼다. 파일 이동만 하는 커밋이고 기존 `ArchitectureTest`의 패키지 문자열도 함께 고친다.
+- 적용 대상 서버 프로젝트(이 저장소 밖에서 따로 수행). 이미 ArchUnit 1.5.1, 구조 테스트, `archunit.properties`, `archunit_store`가 있다.
+  - `entity` → `domain` 이름을 먼저 바꾼다. 파일 이동만 하는 커밋이고 기존 구조 테스트의 패키지 문자열도 함께 고친다.
   - 크기 테스트는 템플릿을 그대로 새 파일로 추가한다. 큰 패키지 목록에는 `monitoring.service`(28)와 `update.service`(17)를 적는다.
-  - 레이어·위치 규칙은 템플릿 파일을 설치하지 않고 **기존 `ArchitectureTest`에 직접 더한다**. 같은 위반을 두 번 보고하지 않기 위해서다.
-  - 새 규칙의 위반이 나오면 하나씩 확인해, 템플릿 규칙의 문제인지 orbit 코드의 실제 위반인지 보고한다. 실제 위반만 기준선에 넣는다.
+  - 레이어·위치 규칙은 템플릿 파일을 설치하지 않고 **기존 구조 테스트에 직접 더한다**. 같은 위반을 두 번 보고하지 않기 위해서다.
+  - 새 규칙의 위반이 나오면 하나씩 확인해, 템플릿 규칙의 문제인지 그 프로젝트 코드의 실제 위반인지 보고한다. 실제 위반만 기준선에 넣는다.
   - `monitoring/service`에 클래스를 하나 더하면 테스트가 실패하고, 메시지에 역할 분포와 나누는 순서가 나온다. `edge/service`(15)에 하나를 더해도 실패한다.
 
 ## 결정 기록
 
 1. 검사는 새로 만들지 않고 기존 도구(ArchUnit)에 맡긴다. agentsmd는 설치·연결·실행을 엮는다(B 수준).
 2. 실행할 명령의 출처는 `.agentsmd/verify.json` 하나다. AGENTS.md를 고쳐도 실행되는 명령이 바뀌지 않게 하려는 것이다. 기존 AGENTS.md 검증 블록은 `init`이 한 번 옮겨 온다. `--only`로 단계를 골라 실행할 수 있다.
-3. 패키지당 클래스 상한은 15다. Qualimetrix의 경고 기준(15)과 gdsc-server의 실제 분포를 따랐다.
-4. 크기 기준선은 `FreezingArchRule`이 아니라 큰 패키지 목록을 코드에 적는 방식이다.
-5. orbit에서는 레이어 규칙을 기존 `ArchitectureTest`에 더하고, 크기 테스트만 새 파일로 둔다.
-6. 기준선 자동 생성은 막는다(`allowStoreCreation=false`). orbit의 기존 판단을 따른다.
-7. 테스트 템플릿은 실무에서 보편적인 규칙(레이어 방향, `global` 의존, 클래스 위치, 기능 간 순환)만 검사한다. 다른 기능의 `repository`·엔티티 금지와 ID 참조는 모듈러 모놀리스 규칙이라 검사하지 않고 문서·핵심 규칙에서도 지운다. Spring Modulith는 쓰지 않는다.
-8. 기능 간 순환은 `FreezingArchRule`이 아니라 템플릿 코드의 허용 목록(`ignoreDependency`)으로 둔다. orbit `ArchitectureTest`의 기존 판단을 따른다.
+3. 패키지당 클래스 상한은 15다. Qualimetrix의 경고 기준(15)과 참고한 프로젝트의 실제 분포를 따랐다. (결정 10으로 폐기)
+4. 크기 기준선은 `FreezingArchRule`이 아니라 큰 패키지 목록을 코드에 적는 방식이다. (결정 10으로 폐기)
+5. 적용 대상 프로젝트에서는 레이어 규칙을 기존 구조 테스트에 더하고, 크기 테스트만 새 파일로 둔다. (결정 10으로 폐기)
+6. 기준선 자동 생성은 막는다(`allowStoreCreation=false`). 적용 대상 프로젝트의 기존 판단을 따른다.
+7. 테스트 템플릿은 실무에서 보편적인 규칙(레이어 방향, `global` 의존, 클래스 위치, 기능 간 순환)만 검사한다. 다른 기능의 `repository`·엔티티 금지와 ID 참조는 모듈러 모놀리스 규칙이라 검사하지 않고 문서·핵심 규칙에서도 지운다. Spring Modulith는 쓰지 않는다. (구조 테스트는 결정 10으로 폐기. 모듈 경계 규칙과 Modulith를 쓰지 않는다는 판단은 유지)
+8. 기능 간 순환은 `FreezingArchRule`이 아니라 템플릿 코드의 허용 목록(`ignoreDependency`)으로 둔다. 적용 대상 프로젝트의 기존 판단을 따른다. (결정 10으로 폐기)
 9. 코드 작성 규칙도 이번에 검사한다(3-2). `archunit.properties`는 `java` 프리셋이 설치하고, 기준선 만들기 안내(`nextSteps`)도 `java` 프리셋이 맡는다.
+10. (#103) 패키지 구조는 검사하지도 문서로 정하지도 않고, 에이전트의 판단과 생태계 관례에 맡긴다. `PackageSizeTest`와 `LayerArchitectureTest`를 빼고, `java/package-structure.md`와 spring-java·typescript·react 문서의 패키지·폴더 구조 절도 지웠다.
+    - 원칙만 남긴 문서("사람이 읽기 좋게, 실무 관례를 따른다")는 에이전트가 원래 하는 일과 같아 행동을 바꾸지 못했다. 필요해지면 다시 더한다.
+    - 의존 방향, 순환을 끊는 순서, 모듈 경계는 패키지 모양이 아니라 의존을 다루므로 남긴다.
+    - 에이전트는 실패한 테스트를 통과시키는 것을 목표로 삼는다. 클래스 수 상한은 목적이 같은 클래스까지 숫자에 맞춰 쪼개게 만들었고, 목적이 다른 클래스 몇 개가 섞인 경우는 잡지 못했다.
+    - 레이어 테스트는 `FEATURES_PACKAGE.<기능>.<레이어>` 자리로 레이어를 판정해서, 의존 규칙까지 모든 기능을 한 패키지 모양에 맞추게 했다.
+    - 코드 작성 규칙 테스트(3-2)는 패키지 모양을 보지 않고 어노테이션·타입으로만 판단해 오탐이 적으므로 유지한다.
+    - 구조 검사를 다시 넣자는 제안이 나오면 이 결정을 먼저 확인한다.

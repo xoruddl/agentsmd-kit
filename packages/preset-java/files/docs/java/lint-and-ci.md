@@ -63,7 +63,32 @@ IDE 포맷터는 편의용이다. 최종 판정은 `spotlessCheck` 이다.
 ## 코드 규칙 테스트
 
 `src/test/java/CodingRulesTest.java` 는 바이트코드로 판단할 수 있는 코드 작성 규칙을 ArchUnit 으로 검사한다. `./gradlew build` 에 테스트로 포함된다.
-ArchUnit 의존성은 [package-structure.md](package-structure.md) 의 스니펫으로 추가한다. 컴파일된 main 클래스만 읽는다.
+컴파일된 main 클래스만 읽는다.
+
+### 의존성 추가
+
+이미 ArchUnit 이 있는 프로젝트는 이 단계를 건너뛴다.
+버전은 이 문서를 쓴 시점의 최신 안정판(1.5.1)이다. 추가하기 전에 새 버전이 있는지 확인한다.
+
+Kotlin DSL (`build.gradle.kts`):
+
+```kotlin
+dependencies {
+    testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
+}
+```
+
+Groovy DSL (`build.gradle`):
+
+```groovy
+dependencies {
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
+}
+```
+
+JUnit 5 를 쓰도록 `tasks.test { useJUnitPlatform() }` (Kotlin) 또는 `test { useJUnitPlatform() }` (Groovy)도 켜져 있어야 한다.
+
+### 검사하는 규칙
 
 | 규칙 | 근거 문서 |
 | --- | --- |

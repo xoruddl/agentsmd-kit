@@ -17,7 +17,7 @@ export const reactPreset = {
   docs: [
     {
       path: "docs/react/components.md",
-      when: "컴포넌트·훅을 만들 때. 폴더, 화면 상태, 접근성, React 린트 규칙",
+      when: "컴포넌트·훅을 만들 때. 화면 상태, 접근성, React 린트 규칙",
     },
     { path: "docs/react/testing.md", when: "컴포넌트·훅·화면 테스트를 쓸 때" },
     {

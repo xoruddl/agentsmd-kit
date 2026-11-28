@@ -24,13 +24,12 @@ Spring 컨텍스트를 띄우는 테스트는 느리다. 가능한 한 아래 �
   같은 설정의 테스트끼리 컨텍스트 캐시를 함께 써서 컨테이너를 한 번만 띄운다.
 - `@DataJpaTest` 는 `@ServiceConnection` 으로 띄운 DB 를 내장 DB 로 바꾸지 않는다. (`@AutoConfigureTestDatabase` 기본값 `NON_TEST`)
 - 테스트마다 `@MockitoBean` 조합이나 설정이 다르면 컨텍스트를 새로 띄운다. 공통 조합은 기반 클래스나 설정으로 모은다.
-- 의존 방향·클래스 위치·기능 간 순환은 설치된 `src/test/java/LayerArchitectureTest.java` 가 ArchUnit 으로 검사한다. 일반 `./gradlew test` 에 포함된다. → [architecture.md](architecture.md)
-- 기존 위반은 ArchUnit 기준선(`src/test/resources/archunit_store`)에 두고 새 위반만 막는다. 기준선을 손으로 고치거나 지우지 않는다.
 
 ## Spring 코드 규칙 테스트
 
-설치된 `src/test/java/SpringCodingRulesTest.java` 가 바이트코드로 판단할 수 있는 Spring·JPA 코드 규칙을 ArchUnit 으로 검사한다.
-컴파일된 main 클래스만 읽고, 루트 패키지를 적을 필요가 없다. 기준선 방식과 만드는 절차는 `LayerArchitectureTest` 와 같다. Java 프리셋의 `docs/java/lint-and-ci.md` 에 적혀 있다.
+설치된 `src/test/java/SpringCodingRulesTest.java` 가 바이트코드로 판단할 수 있는 Spring·JPA 코드 규칙을 ArchUnit 으로 검사한다. 일반 `./gradlew test` 에 포함된다.
+컴파일된 main 클래스만 읽고, 루트 패키지를 적을 필요가 없다. 기준선 방식과 만드는 절차는 Java 프리셋의 `docs/java/lint-and-ci.md` 에 적혀 있다.
+기존 위반은 ArchUnit 기준선(`src/test/resources/archunit_store`)에 두고 새 위반만 막는다. 기준선을 손으로 고치거나 지우지 않는다.
 
 | 규칙 | 근거 문서 |
 | --- | --- |
@@ -44,8 +43,8 @@ Spring 컨텍스트를 띄우는 테스트는 느리다. 가능한 한 아래 �
 | 이름이 `ServiceImpl` 로 끝나는 클래스를 두지 않는다 | [architecture.md](architecture.md) |
 | Spring 의 `org.springframework.lang.Nullable` 을 쓰지 않는다. JSpecify 를 쓴다 | [architecture.md](architecture.md) |
 
-`@Transactional` 규칙은 패키지 경로에 `controller`·`repository` 가 있는지로 레이어를 판단한다. `LayerArchitectureTest` 는 `FEATURES_PACKAGE.<기능>.<레이어>` 자리로 판단하므로 기준이 다르다.
-이 파일은 패키지 상수를 채우지 않아도 동작하게 하려고 단순 패턴을 쓴다. 두 테스트는 따로 실행되므로 판단이 어긋나도 이 규칙은 그대로 실패한다.
+`@Transactional` 규칙은 패키지 경로에 `controller`·`repository` 가 있는지로 레이어를 판단한다.
+패키지 상수를 채우지 않아도 동작하게 하려고 단순 패턴을 쓴다.
 기능 이름에 `controller`·`repository` 가 들어간 구조라면 이 규칙의 패키지 패턴을 프로젝트에 맞게 고친다.
 
 엔티티 규칙은 매핑 어노테이션(`@GetMapping` 등)이 붙은 컨트롤러 메서드만 본다. 매핑을 인터페이스에 두고 컨트롤러가 구현하는 구조는 잡지 못한다.

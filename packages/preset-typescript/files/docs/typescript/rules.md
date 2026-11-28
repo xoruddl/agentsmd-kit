@@ -146,4 +146,3 @@ button.addEventListener('click', () => {
 | 함수, 변수 | camelCase | `parseMenu`, `pickedAt` |
 | boolean | `is/has/can` 으로 시작 | `isPicking` |
 | 상수 | UPPER_SNAKE_CASE | `MAX_HISTORY` |
-| 파일 | 대표로 내보내는 대상과 같은 이름 | `MenuService.ts`, `parseMenu.ts` |
