@@ -27,8 +27,7 @@ import java.util.stream.Stream;
 /**
  * 바이트코드로 판단할 수 있는 Spring·JPA 코드 작성 규칙을 검사한다. 근거는 docs/spring-java/ 의 각 문서다.
  *
- * <p>PackageSizeTest 와 같이 기본 패키지에 두고, 테스트 클래스와 jar·jrt 를 뺀 프로젝트의 main 클래스만 읽는다.
- * 루트 패키지를 적을 필요가 없다.
+ * <p>루트 패키지를 적을 필요가 없도록 기본 패키지에 두고, 테스트 클래스와 jar·jrt 를 뺀 프로젝트의 main 클래스만 읽는다.
  *
  * <p>모든 규칙은 {@link FreezingArchRule} 로 감싸서, 도입 시점에 이미 있던 위반은 기준선(src/test/resources/archunit_store)에
  * 두고 새 위반만 실패시킨다. 기준선은 손으로 고치거나 지우지 않는다. 절차는 docs/java/lint-and-ci.md 의 "코드 규칙 테스트" 를 따른다.
@@ -68,9 +67,8 @@ class SpringCodingRulesTest {
             GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION.because(
                     "생성자로 주입해야 의존을 숨기지 않고 테스트에서 직접 만들 수 있다 → docs/spring-java/architecture.md"));
 
-    // 레이어를 패키지 경로 어디에든 controller·repository 가 있는지로 판단한다. LayerArchitectureTest 는
-    // FEATURES_PACKAGE.<기능>.<레이어> 자리로 판단하므로 기준이 다르다. 이 파일은 패키지 상수 없이 설치만으로 동작하게
-    // 하려고 단순 패턴을 쓴다. 두 테스트는 따로 실행되므로 판단이 어긋나도 이 규칙은 그대로 실패한다.
+    // 레이어를 패키지 경로 어디에든 controller·repository 가 있는지로 판단한다. 패키지 상수 없이 설치만으로 동작하게
+    // 하려고 단순 패턴을 쓴다.
     // 기능 이름에 controller·repository 가 들어간 구조(예: app.repository.service)라면 아래 패키지 패턴을 프로젝트에 맞게 고친다.
     @ArchTest
     static final ArchRule controller와_repository에_Transactional을_두지_않는다 = FreezingArchRule.freeze(classes()

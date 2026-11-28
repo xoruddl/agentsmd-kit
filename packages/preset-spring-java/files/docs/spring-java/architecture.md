@@ -3,62 +3,6 @@
 Spring Boot 4(Spring Framework 7) 기준이다. Java 코드 규칙과 검증 명령은 Java 프리셋 문서를 따른다.
 이미 다른 구조를 쓰는 프로젝트는 기존 구조를 따르고, 새로 만드는 부분만 이 문서에 맞춘다.
 
-## 패키지
-
-기능(도메인) 단위로 먼저 나누고, 그 안을 레이어로 나눈다.
-
-```text
-com.example.app/
-  order/            기능 하나
-    controller/     HTTP 요청·응답
-    dto/            요청·응답 DTO
-    service/        유스케이스, 트랜잭션 경계
-      listener/     이벤트 리스너 (역할 하위 패키지)
-    repository/     Spring Data 인터페이스
-    domain/         엔티티, 값 객체, 도메인 규칙
-      event/        도메인 이벤트 (역할 하위 패키지)
-    exception/      이 기능의 예외
-  member/
-  alert/            API 가 없는 기능. 쓰는 레이어만 둔다
-    service/
-  global/           설정, 전역 예외 처리, 보안 같은 기술 기반
-    response/       공통 응답 ApiResponse, 결과 코드 인터페이스
-    exception/      BusinessException, 공통 오류 코드, 전역 예외 처리
-```
-
-- 최상위는 기능(도메인)으로 나눈다. 새 도메인 개념이 생기면 클래스가 몇 개 안 돼도 새 기능 패키지를 만든다.
-- 기능 안은 레이어(`controller`, `service`, `repository`, `domain`, `dto`, `exception`)로 나눈다. 쓰지 않는 레이어는 만들지 않는다. (API 가 없는 기능에는 `controller/` 를 두지 않는다)
-- 레이어 안에서 역할이 다른 클래스는 파일 수가 적어도 역할 하위 패키지로 나눈다. 예: `domain/event/`, `service/listener/`
-- 레이어 안에 기능을 만들지 않는다. 레이어 안에서 새 도메인 명사가 보이면(`order/service/` 의 `Alert*`) 최상위 기능 패키지로 꺼낸다.
-- 기능 경계가 애매하면 사람에게 묻는다.
-- `global` 에는 비즈니스 규칙을 두지 않는다. 두 기능이 같은 개념을 쓴다고 `global` 로 올리지 않고, 그 개념을 별도 기능으로 둔다.
-- 외부 시스템 연동(결제, 메일 등)은 서비스가 쓰는 인터페이스를 `service` 에 두고, 구현은 `global/external/<시스템>` 에 둔다.
-
-## 클래스를 추가할 때
-
-패키지는 커진 뒤에 나누지 않고, 클래스를 추가할 때마다 위치를 정해서 자라게 한다. 위에서부터 답한다.
-
-1. **어느 기능의 개념인가?** 기존 기능에 없는 도메인 명사면 새 기능 패키지를 만든다.
-   두 기능이 함께 쓰는 개념(`Money`, `Address` 같은 값 객체 포함)은 어느 한쪽에 두거나 복사하지 않고 별도 기능으로 둔다.
-2. **어느 레이어인가?** 아래 이름 규칙의 접미사로 정한다.
-3. **같은 목적의 클래스가 있는가?** 있으면 함께 두고, 없으면 레이어 안에 목적 이름의 하위 패키지를 만든다.
-   기존 클래스도 함께 옮겨야 하면 파일 이동만 하는 별도 커밋으로 옮긴다. → Java 프리셋 `docs/java/package-structure.md` 의 "재구성 작업 방식"
-4. **새 의존이 기존 기능 의존의 역방향인가?** 그러면 순환이다. 아래 "순환을 끊는 순서" 를 따른다.
-
-| 이름 | 위치 |
-| --- | --- |
-| `XxxController` | `controller/` |
-| `XxxRequest`, `XxxResponse`, `XxxSuccessCode` | `dto/` |
-| `XxxService` | `service/` |
-| `XxxListener`, `XxxScheduler` | `service/listener/`, `service/scheduler/` |
-| 기능 전용 `@Configuration`·`@ConfigurationProperties` (`XxxConfig`, `XxxProperties`) | `service/config/`. 여러 기능이 쓰는 기술 설정은 `global/config/` |
-| `XxxRepository` | `repository/` |
-| 엔티티, 값 객체, `XxxPolicy` | `domain/` |
-| 도메인 이벤트. 일어난 일을 과거형으로 짓는다 (`OrderPlaced`) | `domain/event/` |
-| `XxxException`, `XxxErrorCode` | `exception/` |
-
-이름 규칙에 없는 역할은 접미사를 정하고 같은 방식으로 하위 패키지를 만든다. 하위 패키지 이름은 목적(`event`, `listener`, `policy`)으로 짓고, `util`·`common`·`etc` 처럼 목적이 없는 이름은 쓰지 않는다.
-
 ## 의존 방향
 
 ```text
@@ -69,12 +13,8 @@ controller → service → repository
 
 - `domain` 은 다른 레이어를 모른다. Spring 에 의존하지 않는다. (JPA 매핑 어노테이션만 예외)
 - `global` 은 기능 패키지에 의존하지 않는다.
-- 기능 사이에 즉시 결과가 필요 없는 일은 도메인 이벤트(`ApplicationEventPublisher`, `@TransactionalEventListener`)로 나눈다.
+- 기능 사이에 즉시 결과가 필요 없는 일은 도메인 이벤트(`ApplicationEventPublisher`, `@TransactionalEventListener`)로 나눈다. 이벤트는 일어난 일을 과거형으로 짓는다(`OrderPlaced`).
 - 기능끼리 순환하지 않는다. 순환이 생기면 아래 순서로 끊는다. 순환을 피하려고 기능을 한 패키지로 합치지 않는다.
-- 의존 방향, 클래스 위치, 기능 간 순환은 설치된 `src/test/java/LayerArchitectureTest.java` 가 검사한다. 패키지 크기는 Java 프리셋의 `PackageSizeTest` 가 검사한다.
-  설치한 뒤 `LayerArchitectureTest` 의 `FEATURES_PACKAGE`, `GLOBAL_PACKAGE` 를 프로젝트 패키지로 바꾼다. → [testing.md](testing.md)
-- 순환 허용 목록(`LayerArchitectureTest` 의 `ignoreDependency`), 큰 패키지 상한(`PackageSizeTest` 의 `KNOWN_LARGE_PACKAGES`), ArchUnit 기준선(`archunit_store`)은 늘리거나 고치지 않는다.
-  넘으면 패키지를 나누고, 순환은 아래 순서로 끊는다.
 
 ### 순환을 끊는 순서
 
