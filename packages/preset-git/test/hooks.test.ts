@@ -95,6 +95,33 @@ describe("commit-msg", () => {
     expect(result.stderr).toContain("AI 서명");
   });
 
+  // git commit -v 는 scissors 줄 아래에 diff 를 붙이고, 커밋을 확정할 때 그 아래를 잘라낸다.
+  // 서명 금지 예시가 있는 문서(docs/git/writing-style.md)를 고치는 커밋이 diff 때문에 막히면 안 된다. (#101)
+  const scissors = "------------------------ >8 ------------------------";
+  const verboseDiff = [
+    "# 아래 줄은 지우거나 고치지 마세요.",
+    "diff --git a/a.md b/a.md",
+    "+`Co-Authored-By: Claude`, 🤖",
+    "",
+  ].join("\n");
+
+  it("git commit -v 의 scissors 줄 아래 diff 는 검사하지 않는다", async () => {
+    const message = `docs: 서명 예시 추가\n\n# ${scissors}\n${verboseDiff}`;
+    await expect(commitMsg(message)).resolves.toMatchObject({ code: 0 });
+  });
+
+  it("core.commentChar 를 바꿔도 scissors 줄 아래 diff 는 검사하지 않는다", async () => {
+    const message = `docs: 서명 예시 추가\n\n; ${scissors}\n${verboseDiff}`;
+    await expect(commitMsg(message)).resolves.toMatchObject({ code: 0 });
+  });
+
+  it("scissors 줄 위의 AI 서명은 막는다", async () => {
+    const message = `docs: 서명 예시 추가\n\nCo-Authored-By: Claude\n# ${scissors}\n${verboseDiff}`;
+    const result = await commitMsg(message);
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("AI 서명");
+  });
+
   it("git이 만든 Merge 커밋 메시지는 검사하지 않는다", async () => {
     await expect(commitMsg("Merge branch 'main' into feat/12-order\n")).resolves.toMatchObject({
       code: 0,

@@ -20,8 +20,10 @@ if [ -n "$utf8_locale" ]; then
   export LC_ALL="$utf8_locale"
 fi
 
-# git 이 넣는 주석(#) 줄은 실제 메시지가 아니므로 제외한다.
-message="$(grep -v '^#' "$msg_file" || true)"
+# git 이 커밋을 확정할 때처럼 scissors 줄부터 아래를 잘라낸다. git commit -v 가 그 아래에 diff 를 붙이기 때문이다.
+# scissors 줄은 주석 문자로 시작하고, 주석 문자는 core.commentChar 로 바뀔 수 있어 첫 글자는 가리지 않는다.
+# 그다음 git 이 넣는 주석(#) 줄은 실제 메시지가 아니므로 제외한다.
+message="$(sed -n '/^. -\{24\} >8 -\{24\}$/q;p' "$msg_file" | grep -v '^#' || true)"
 subject="$(printf '%s\n' "$message" | head -n 1)"
 
 fail() {
