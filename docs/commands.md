@@ -47,7 +47,7 @@ agentsmd init --preset git                     # Git 규칙만
 | `github`      | 이슈·PR 템플릿, GitHub 사용법 문서(gh 명령, 머지 방식·룰셋 설정, CI 연결 예시)                                             |
 | `project`     | 사람이 채우는 프로젝트 방향 문서(목표·범위·기술 스택). 언어 프리셋을 고르면 함께 설치된다                                  |
 | `java`        | Java 코드 규칙 문서, Spotless·Gradle 검증 명령 문서                                                                        |
-| `spring-java` | Java로 쓰는 Spring Boot 서버의 패키지 구조·JPA·트랜잭션·API·테스트 문서. 검증 명령은 `java`에 맡긴다                       |
+| `spring-java` | Java로 쓰는 Spring Boot 서버의 의존 방향·JPA·트랜잭션·API·테스트 문서. 검증 명령은 `java`에 맡긴다                         |
 | `typescript`  | 타입·구조·테스트·보안 문서, 린트·포맷·CI 명령 문서, `.nvmrc`                                                               |
 | `react`       | 컴포넌트·접근성·화면 테스트·브라우저 보안 문서. 검증 명령과 `.nvmrc`는 `typescript`에 맡긴다                               |
 

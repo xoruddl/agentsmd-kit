@@ -4,7 +4,7 @@ import type { Preset } from "@agentsmd/core";
 /**
  * Java로 쓰는 Spring Boot 서버용 프리셋. Spring Boot 4(Spring Framework 7) 기준이다.
  *
- * 패키지 구조·설정, JPA·트랜잭션, API·테스트 문서를 담는다.
+ * 의존 방향·주입·설정, JPA·트랜잭션, API·테스트 문서를 담는다. 패키지 구조는 다루지 않는다.
  * 예제와 규칙이 `record`, `private final`, Lombok 같은 Java 문법을 전제하므로 이름에 언어를 적는다. Kotlin 프로젝트에는 맞지 않는다.
  * Java 코드 규칙과 검증 명령, 포맷 설정은 넣지 않고 Java 프리셋에 맡긴다. `requires`로 적어 두면 `init`이 함께 설치한다.
  * 패키지끼리는 의존하지 않는다. 이 프리셋만 따로 설치해도 문서의 링크가 깨지지 않게 다른 프리셋 문서로 링크하지 않는다.
@@ -20,7 +20,7 @@ export const springJavaPreset = {
   docs: [
     {
       path: "docs/spring-java/architecture.md",
-      when: "클래스·패키지를 만들 때. 패키지 구조, 의존 방향, 주입, DTO 경계, 설정",
+      when: "클래스를 만들 때. 의존 방향, 주입, DTO 경계, 설정",
     },
     {
       path: "docs/spring-java/data-jpa.md",

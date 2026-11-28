@@ -41,7 +41,7 @@ Git 규칙, 호스팅(GitHub), 언어 규칙, 프레임워크(React·Spring) 규
 | `typescript`  | TypeScript 프로젝트 (프론트엔드·백엔드·라이브러리)  | 타입·구조·테스트·보안·린트 규칙 문서, 검증 명령, `.nvmrc`                                                   |
 | `react`       | React 프론트엔드. `typescript`와 함께               | 컴포넌트·접근성·화면 테스트·브라우저 보안 문서, React 린트 규칙                                             |
 | `java`        | Java·Gradle 프로젝트                                | 코드 스타일·클린 코드·체크리스트·테스트 문서, Spotless 설정, 검증 명령                                      |
-| `spring-java` | Java로 쓰는 Spring Boot 서버. `java`와 함께         | 패키지 구조·JPA·트랜잭션·API·테스트 문서                                                                    |
+| `spring-java` | Java로 쓰는 Spring Boot 서버. `java`와 함께         | 의존 방향·JPA·트랜잭션·API·테스트 문서                                                                      |
 
 문서는 프리셋마다 `docs/<프리셋 이름>/` 폴더에 설치됩니다. `docs/` 바로 아래는 프로젝트 고유 문서를 두는 자리로 남습니다.
 
