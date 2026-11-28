@@ -11,26 +11,7 @@
 
 ## 의존성 추가
 
-`PackageSizeTest` 는 ArchUnit 으로 컴파일된 클래스를 읽는다. 이미 ArchUnit 이 있는 프로젝트는 이 단계를 건너뛴다.
-버전은 이 문서를 쓴 시점의 최신 안정판(1.5.1)이다. 추가하기 전에 새 버전이 있는지 확인한다.
-
-Kotlin DSL (`build.gradle.kts`):
-
-```kotlin
-dependencies {
-    testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
-}
-```
-
-Groovy DSL (`build.gradle`):
-
-```groovy
-dependencies {
-    testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
-}
-```
-
-JUnit 5 를 쓰도록 `tasks.test { useJUnitPlatform() }` (Kotlin) 또는 `test { useJUnitPlatform() }` (Groovy)도 켜져 있어야 한다.
+`PackageSizeTest` 는 ArchUnit 으로 컴파일된 클래스를 읽는다. 의존성은 [lint-and-ci.md](lint-and-ci.md) 의 "의존성 추가" 스니펫으로 추가한다.
 
 ## 검사 방식과 한계
 
