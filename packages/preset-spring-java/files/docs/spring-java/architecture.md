@@ -71,10 +71,6 @@ controller → service → repository
 - `global` 은 기능 패키지에 의존하지 않는다.
 - 기능 사이에 즉시 결과가 필요 없는 일은 도메인 이벤트(`ApplicationEventPublisher`, `@TransactionalEventListener`)로 나눈다.
 - 기능끼리 순환하지 않는다. 순환이 생기면 아래 순서로 끊는다. 순환을 피하려고 기능을 한 패키지로 합치지 않는다.
-- 의존 방향, 클래스 위치, 기능 간 순환은 설치된 `src/test/java/LayerArchitectureTest.java` 가 검사한다.
-  설치한 뒤 `LayerArchitectureTest` 의 `FEATURES_PACKAGE`, `GLOBAL_PACKAGE` 를 프로젝트 패키지로 바꾼다. → [testing.md](testing.md)
-- 순환 허용 목록(`LayerArchitectureTest` 의 `ignoreDependency`), ArchUnit 기준선(`archunit_store`)은 늘리거나 고치지 않는다.
-  순환은 아래 순서로 끊는다.
 
 ### 순환을 끊는 순서
 

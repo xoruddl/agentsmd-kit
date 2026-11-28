@@ -56,10 +56,13 @@ describe("springJavaPreset", () => {
     expect(api).not.toContain("problemdetails.enabled: true");
   });
 
-  it("레이어 테스트 템플릿을 설치한다", async () => {
-    await expect(
-      access(join(repo, "src/test/java/LayerArchitectureTest.java")),
-    ).resolves.toBeUndefined();
+  // 레이어 판정이 FEATURES_PACKAGE.<기능>.<레이어> 자리를 전제해서, 의존 규칙까지 패키지 모양을 강제했다. 구조는 문서로만 안내한다.
+  it("레이어 구조 테스트 템플릿을 설치하지 않는다", async () => {
+    await expect(access(join(repo, "src/test/java/LayerArchitectureTest.java"))).rejects.toThrow();
+    for (const doc of ["architecture.md", "testing.md"]) {
+      const text = await readFile(join(repo, "docs/spring-java", doc), "utf8");
+      expect(text).not.toContain("LayerArchitectureTest");
+    }
   });
 
   it("Spring 코드 규칙 테스트 템플릿을 기준선 방식으로 설치한다", async () => {
