@@ -1,4 +1,4 @@
-import { access, mkdtemp, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkRepository, installEntryFiles, installPreset } from "@agentsmd/core";
@@ -31,6 +31,16 @@ describe("typescriptPreset", () => {
       ...typescriptPreset.rules,
     ].join("\n");
     expect(text).not.toMatch(/React|컴포넌트|접근성|<button>/);
+  });
+
+  // "파일 이름은 대표로 내보내는 대상과 같게" 는 export 하나에 파일 하나로 읽혀, 작은 함수·에러 클래스까지 따로 쪼개게 했다. (#102)
+  it("파일을 export 하나 단위로 나누게 하는 문장을 두지 않는다", async () => {
+    for (const doc of ["structure.md", "rules.md"]) {
+      const text = await readFile(join(repo, "docs/typescript", doc), "utf8");
+      expect(text).not.toContain("대표로 내보내는 대상");
+    }
+    const structure = await readFile(join(repo, "docs/typescript/structure.md"), "utf8");
+    expect(structure).toContain("함께 바뀌는 코드 묶음");
   });
 
   it("Git 훅과 GitHub 설정은 설치하지 않는다", async () => {
