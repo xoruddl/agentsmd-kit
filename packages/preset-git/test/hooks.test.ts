@@ -73,14 +73,18 @@ describe("commit-msg", () => {
     await expect(commitMsg("style: 공백 정리\n")).resolves.toMatchObject({ code: 1 });
   });
 
-  it("한글 제목도 글자 수로 50자를 넘으면 막는다", async () => {
-    const result = await commitMsg(`feat: ${"가".repeat(45)}\n`);
-    expect(result.code).toBe(1);
-    expect(result.stderr).toContain("50자를 넘습니다");
+  // 글자 수 상한은 영어 기준 관례라 한글 제목을 억지로 깎게 만들어서 뺐다. (#106)
+  it("제목 길이는 검사하지 않는다", async () => {
+    await expect(commitMsg(`feat: ${"가".repeat(80)}\n`)).resolves.toMatchObject({ code: 0 });
   });
 
-  it("한글 50자 이내는 바이트 수가 많아도 통과한다", async () => {
-    await expect(commitMsg(`feat: ${"가".repeat(40)}\n`)).resolves.toMatchObject({ code: 0 });
+  // 길이를 세려고 UTF-8 로케일을 강제하던 코드를 뺐으므로, C 로케일에서도 이모지 서명을 잡는지 본다.
+  it("C 로케일에서도 이모지 서명을 막는다", async () => {
+    const file = join(repo, "COMMIT_EDITMSG");
+    await writeFile(file, "feat: 기능 추가\n\n🤖 Generated\n");
+    const result = await runHook("commit-msg", [file], { LC_ALL: "C", LANG: "C" });
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("AI 서명");
   });
 
   it("마침표로 끝나면 막는다", async () => {
@@ -113,6 +117,14 @@ describe("commit-msg", () => {
   it("core.commentChar 를 바꿔도 scissors 줄 아래 diff 는 검사하지 않는다", async () => {
     const message = `docs: 서명 예시 추가\n\n; ${scissors}\n${verboseDiff}`;
     await expect(commitMsg(message)).resolves.toMatchObject({ code: 0 });
+  });
+
+  // 훅은 로케일을 바꾸지 않는다. C 로케일에서는 여러 바이트 주석 문자가 여러 글자로 읽혀도 scissors 줄을 찾아야 한다.
+  it("C 로케일에서 여러 바이트 주석 문자의 scissors 줄 아래 diff 도 검사하지 않는다", async () => {
+    const file = join(repo, "COMMIT_EDITMSG");
+    await writeFile(file, `docs: 서명 예시 추가\n\n§ ${scissors}\n${verboseDiff}`);
+    const result = await runHook("commit-msg", [file], { LC_ALL: "C", LANG: "C" });
+    expect(result.code).toBe(0);
   });
 
   it("scissors 줄 위의 AI 서명은 막는다", async () => {
