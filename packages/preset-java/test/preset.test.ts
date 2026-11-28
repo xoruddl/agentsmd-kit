@@ -24,16 +24,11 @@ describe("javaPreset", () => {
     await expect(checkRepository({ root: target })).resolves.toEqual([]);
   });
 
-  it("패키지 크기 테스트 템플릿을 설치한다", async () => {
-    const source = await readFile(join(target, "src/test/java/PackageSizeTest.java"), "utf8");
-    expect(source).toContain("MAX_CLASSES_PER_PACKAGE = 15");
-    expect(source).toContain("docs/java/package-structure.md");
-  });
-
-  // 역할 분포의 분류 이름(record, 기타)을 그대로 하위 패키지 이름으로 쓰지 않게 한다.
-  it("패키지 크기 초과 메시지가 하위 패키지를 목적으로 이름 짓게 안내한다", async () => {
-    const source = await readFile(join(target, "src/test/java/PackageSizeTest.java"), "utf8");
-    expect(source).toContain("하위 패키지 이름은 분류 이름이 아니라 목적으로 짓습니다");
+  // 클래스 수 상한은 목적이 같은 클래스까지 숫자에 맞춰 쪼개게 만들어서 뺐다. 구조는 문서의 원칙으로만 안내한다.
+  it("패키지 크기 테스트 템플릿을 설치하지 않는다", async () => {
+    await expect(access(join(target, "src/test/java/PackageSizeTest.java"))).rejects.toThrow();
+    const doc = await readFile(join(target, "docs/java/package-structure.md"), "utf8");
+    expect(doc).not.toContain("PackageSizeTest");
   });
 
   it("코드 작성 규칙 테스트 템플릿을 기준선 방식으로 설치한다", async () => {

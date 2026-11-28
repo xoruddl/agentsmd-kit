@@ -4,7 +4,7 @@ import type { Preset } from "@agentsmd/core";
 /**
  * Java·Gradle 프로젝트용 프리셋.
  *
- * Java 코드 규칙 문서와 Spotless(palantir-java-format)·Gradle 검증 명령 문서, 패키지 크기를 검사하는 ArchUnit 테스트 템플릿을 담는다.
+ * Java 코드 규칙 문서와 Spotless(palantir-java-format)·Gradle 검증 명령 문서, 코드 작성 규칙을 검사하는 ArchUnit 테스트 템플릿을 담는다.
  * Git 훅·GitHub 설정은 넣지 않는다. 필요하면 Git 프리셋을 함께 고른다.
  * 프로젝트 목표와 범위를 적는 방향 문서는 언어와 무관해 project 프리셋에 맡기고, `requires`로 적어 `init`이 함께 설치하게 한다.
  * `files/`는 빌드 결과(dist/)와 소스(src/) 어디서 실행해도 패키지 루트 기준으로 같은 위치다.
@@ -27,7 +27,7 @@ export const javaPreset = {
     { path: "docs/java/lint-and-ci.md", when: "린트·포맷·CI 설정" },
     {
       path: "docs/java/package-structure.md",
-      when: "클래스를 추가할 때, 패키지가 커져 PackageSizeTest 가 실패할 때",
+      when: "클래스·패키지를 만들 때, 패키지를 다시 나눌 때",
     },
   ],
   rules: [
