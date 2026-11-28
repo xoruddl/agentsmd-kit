@@ -4,7 +4,7 @@ import type { Preset } from "@agentsmd/core";
 /**
  * TypeScript 프로젝트용 프리셋. 프론트엔드·백엔드·라이브러리 어디에나 쓰는 공통 규칙만 담는다.
  *
- * 타입 규칙과 필수 컴파일러 옵션, 폴더·모듈, 테스트, 환경변수·보안, 린트·CI 명령 문서를 담는다.
+ * 타입 규칙과 필수 컴파일러 옵션, 모듈 경계, 테스트, 환경변수·보안, 린트·CI 명령 문서를 담는다.
  * React 화면 규칙은 넣지 않는다. 필요하면 React 프리셋을 함께 고른다.
  * Git 훅·GitHub 설정은 넣지 않는다. 필요하면 Git 프리셋을 함께 고른다.
  * 프로젝트 목표와 범위를 적는 방향 문서는 언어와 무관해 project 프리셋에 맡기고, `requires`로 적어 `init`이 함께 설치하게 한다.
@@ -24,7 +24,7 @@ export const typescriptPreset = {
     },
     {
       path: "docs/typescript/structure.md",
-      when: "파일·폴더를 만들 때. 기능 단위 폴더, 모듈 경계",
+      when: "파일을 만들 때. 모듈 경계, 순환 참조, 외부 값 경계",
     },
     { path: "docs/typescript/testing.md", when: "테스트를 쓸 때" },
     { path: "docs/typescript/env-and-security.md", when: "환경변수·외부 입력·의존성을 다룰 때" },

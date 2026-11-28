@@ -8,7 +8,7 @@ npx @agentsmd/cli init --preset git,typescript,react   # React 프론트엔드
 npx @agentsmd/cli init --preset typescript             # Git 규칙 없이 (프로젝트 방향 문서는 함께 설치된다)
 ```
 
-- 규칙 문서: 필수 tsconfig 옵션, `any`·`as`·`!` 금지, 외부 값 경계 검증, Promise·오류 처리, 기능 단위 폴더, Vitest·MSW 테스트, 환경변수·보안
+- 규칙 문서: 필수 tsconfig 옵션, `any`·`as`·`!` 금지, 외부 값 경계 검증, Promise·오류 처리, 모듈 경계, Vitest·MSW 테스트, 환경변수·보안
 - 린트·포맷·CI 명령 문서, `.nvmrc`
 - tsconfig·린트 설정 파일은 덮어쓰지 않고 문서로 안내합니다.
 - React 컴포넌트·접근성·화면 테스트 규칙은 [React 프리셋](https://www.npmjs.com/package/@agentsmd/preset-react)을 함께 고르면 더해집니다.
